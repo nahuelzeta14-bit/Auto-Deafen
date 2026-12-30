@@ -41,6 +41,7 @@ int main() {
     CHECK(t.update(0, 0));
     t.newAttempt();
     CHECK(!t.update(40, 0));
+
     DeafenState s;
     KeyCombo a{'D', ModCtrl}, b{'K', 0};
     CHECK(!s.restore());
@@ -70,7 +71,25 @@ int main() {
     CHECK(rejectReason({KSpace, 0}));
     CHECK(rejectReason({KEscape, 0}));
     CHECK(rejectReason({KF4, ModAlt}));
-    CHECK(rejectReason({0xA2, 0}));
+    CHECK(!rejectReason({0xA2, 0}));     // Ctrl alone
+    CHECK(!rejectReason({0xA0, 0}));     // Shift alone
+    CHECK(rejectReason({KLWin, 0}));
+    CHECK(comboName({0xA2, 0}) == "Left Ctrl");
+    CHECK(buildStrokes({0xA0, 0}, 0).size() == 2);
+    Capture cap;
+    CHECK(!cap.press(0xA2, ModCtrl));
+    auto lone = cap.release(0xA2);
+    CHECK(lone && lone->vk == 0xA2 && lone->mods == 0);
+    cap.reset();
+    CHECK(!cap.release(0xA0));           // released, but pressed before listening
+    CHECK(!cap.press(0xA2, ModCtrl));
+    auto full = cap.press('D', ModCtrl);
+    CHECK(full && full->vk == 'D' && full->mods == ModCtrl);
+    cap.reset();
+    cap.press(0xA2, ModCtrl);
+    cap.press(0xA0, ModCtrl | ModShift);
+    auto two = cap.release(0xA2);
+    CHECK(two && two->vk == 0xA0 && two->mods == ModCtrl);
     CHECK(!rejectReason({'D', ModCtrl | ModShift}));
     CHECK(!rejectReason({0x7C, 0}));     // F13
     CHECK(comboName({'D', ModCtrl | ModShift}) == "Ctrl+Shift+D");
