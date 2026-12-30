@@ -14,3 +14,4 @@ jobs:
         with:
           sdk: v6.2.0
           target: Win64
+          combine: true
