@@ -1,6 +1,8 @@
 #include <Geode/Geode.hpp>
 #include <Geode/binding/ButtonSprite.hpp>
 #include <Geode/modify/PauseLayer.hpp>
+#include <Geode/ui/BasedButtonSprite.hpp>
+#include <Geode/ui/GeodeUI.hpp>
 #include "ConfigPopup.hpp"
 
 using namespace geode::prelude;
@@ -9,7 +11,8 @@ class $modify(ADPauseLayer, PauseLayer) {
     void customSetup() {
         PauseLayer::customSetup();
 
-        auto sprite = ButtonSprite::create("AD", 24, true, "bigFont.fnt", "GJ_button_01.png", 28.f, 0.7f);
+        auto sprite = CircleButtonSprite::create(
+            createModLogo(Mod::get()), CircleBaseColor::Green, CircleBaseSize::Small);
         auto button = CCMenuItemSpriteExtra::create(sprite, this, menu_selector(ADPauseLayer::onAutoDeafen));
         button->setID("config-button"_spr);
 

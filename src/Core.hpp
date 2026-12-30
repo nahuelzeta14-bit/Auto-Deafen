@@ -34,12 +34,20 @@ inline bool isModifierKey(uint32_t vk) {
     return (vk >= KShift && vk <= KAlt) || (vk >= 0xA0 && vk <= 0xA5) || vk == KLWin || vk == KRWin;
 }
 
+inline uint8_t modBit(uint32_t vk) {
+    if (vk == KShift || vk == 0xA0 || vk == 0xA1) return ModShift;
+    if (vk == KCtrl || vk == 0xA2 || vk == 0xA3) return ModCtrl;
+    if (vk == KAlt || vk == 0xA4 || vk == 0xA5) return ModAlt;
+    if (vk == KLWin || vk == KRWin) return ModWin;
+    return 0;
+}
+
 // The synthetic key also reaches the game, so keys that would play the level or
 // pause it are refused.
 inline char const* rejectReason(KeyCombo c) {
     if (c.vk == 0) return "No key selected.";
     if (c.vk < 0x08) return "Mouse buttons are not supported.";
-    if (isModifierKey(c.vk)) return "Add a normal key to the modifier.";
+    if (c.vk == KLWin || c.vk == KRWin) return "The Windows key would open the Start menu.";
     if (c.vk == KEscape) return "Escape would pause the game.";
     if (c.mods == 0 && (c.vk == KSpace || c.vk == KUp || c.vk == 'W'))
         return "That key makes the player jump.";
@@ -72,6 +80,15 @@ inline std::string keyName(uint32_t vk) {
     if (vk >= 0x70 && vk <= 0x87) return "F" + std::to_string(vk - 0x6F);
     if (vk >= 0x60 && vk <= 0x69) return "Num " + std::to_string(vk - 0x60);
     switch (vk) {
+        case 0x10: return "Shift";
+        case 0x11: return "Ctrl";
+        case 0x12: return "Alt";
+        case 0xA0: return "Left Shift";
+        case 0xA1: return "Right Shift";
+        case 0xA2: return "Left Ctrl";
+        case 0xA3: return "Right Ctrl";
+        case 0xA4: return "Left Alt";
+        case 0xA5: return "Right Alt";
         case 0x08: return "Backspace";
         case 0x09: return "Tab";
         case 0x0D: return "Enter";
@@ -108,6 +125,25 @@ inline std::string comboName(KeyCombo c) {
     if (c.mods & ModWin) s += "Win+";
     return s + keyName(c.vk);
 }
+
+// Turns key events into a combo. A normal key is taken when pressed; a modifier
+// pressed on its own (or several modifiers) is taken when one is released.
+class Capture {
+    uint32_t m_pending = 0;
+    uint8_t m_held = 0;
+public:
+    void reset() { m_pending = 0; m_held = 0; }
+    std::optional<KeyCombo> press(uint32_t vk, uint8_t mods) {
+        if (!isModifierKey(vk)) return KeyCombo{vk, mods};
+        m_pending = vk;
+        m_held |= modBit(vk);
+        return std::nullopt;
+    }
+    std::optional<KeyCombo> release(uint32_t vk) {
+        if (!m_pending || !isModifierKey(vk)) return std::nullopt;
+        return KeyCombo{m_pending, static_cast<uint8_t>(m_held & ~modBit(m_pending))};
+    }
+};
 
 // Accepts "50", "50%", "62.5" (0-100) and "0.5" / "0,5" (0-1 fraction).
 // A value is a fraction only if it has a decimal separator and is <= 1:
