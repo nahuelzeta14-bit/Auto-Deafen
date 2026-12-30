@@ -1,0 +1,16 @@
+name: Build Mod
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        shell: bash
+        run: |
+          g++ -std=c++20 -Wall -Wextra tests/test_core.cpp -o test_core
+          ./test_core
+      - uses: geode-sdk/build-geode-mod@main
+        with:
+          sdk: v6.2.0
+          target: Win64
