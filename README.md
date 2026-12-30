@@ -18,7 +18,7 @@ download the `.geode` from the run's artifacts and put it in `Geometry Dash/geod
 
 ## Use
 1. In Discord: User Settings > Keybinds > add **Toggle Deafen** (e.g. Ctrl+Shift+F9).
-2. In a level, pause and click **AD**.
+2. In a level, pause and click the headphones button.
 3. Click the keybind box, press the same combination, set the percent, press **Save**.
 
 | Option | Meaning |
